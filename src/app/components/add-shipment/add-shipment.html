@@ -1,0 +1,158 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Add Shipment</h1>
+    <p class="page-subtitle">Register a new shipment in the system</p>
+  </div>
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="alert alert--success" role="alert">
+      ✅ {{ successMessage() }}
+    </div>
+  }
+
+  <div class="form-card">
+    <form [formGroup]="shipmentForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Container ID -->
+      <div class="form-group">
+        <label for="containerId" class="label">Container ID</label>
+        <input
+          id="containerId"
+          type="text"
+          class="input"
+          formControlName="containerId"
+          placeholder="e.g. MSCU1234567"
+          [class.input--error]="hasError('containerId', 'required') || hasError('containerId', 'pattern') || hasError('containerId', 'duplicate')"
+        />
+        @if (hasError('containerId', 'required')) {
+          <span class="error">Container ID is required.</span>
+        }
+        @if (hasError('containerId', 'pattern')) {
+          <span class="error">Format: 4 uppercase letters followed by 7 digits (e.g. MSCU1234567).</span>
+        }
+        @if (hasError('containerId', 'duplicate')) {
+          <span class="error">This Container ID already exists.</span>
+        }
+      </div>
+
+      <!-- Customer Name -->
+      <div class="form-group">
+        <label for="customerName" class="label">Customer Name</label>
+        <input
+          id="customerName"
+          type="text"
+          class="input"
+          formControlName="customerName"
+          placeholder="e.g. Global Traders"
+          [class.input--error]="hasError('customerName', 'required') || hasError('customerName', 'minlength')"
+        />
+        @if (hasError('customerName', 'required')) {
+          <span class="error">Customer name is required.</span>
+        }
+        @if (hasError('customerName', 'minlength')) {
+          <span class="error">Customer name must be at least 2 characters.</span>
+        }
+      </div>
+
+      <!-- Origin & Destination -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="origin" class="label">Origin</label>
+          <input
+            id="origin"
+            type="text"
+            class="input"
+            formControlName="origin"
+            placeholder="e.g. Mumbai"
+            [class.input--error]="hasError('origin', 'required')"
+          />
+          @if (hasError('origin', 'required')) {
+            <span class="error">Origin is required.</span>
+          }
+        </div>
+        <div class="form-group">
+          <label for="destination" class="label">Destination</label>
+          <input
+            id="destination"
+            type="text"
+            class="input"
+            formControlName="destination"
+            placeholder="e.g. Singapore"
+            [class.input--error]="hasError('destination', 'required')"
+          />
+          @if (hasError('destination', 'required')) {
+            <span class="error">Destination is required.</span>
+          }
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bookingDate" class="label">Booking Date</label>
+          <input
+            id="bookingDate"
+            type="date"
+            class="input"
+            formControlName="bookingDate"
+            [class.input--error]="hasError('bookingDate', 'required')"
+          />
+          @if (hasError('bookingDate', 'required')) {
+            <span class="error">Booking date is required.</span>
+          }
+        </div>
+        <div class="form-group">
+          <label for="expectedArrival" class="label">Expected Arrival</label>
+          <input
+            id="expectedArrival"
+            type="date"
+            class="input"
+            formControlName="expectedArrival"
+            [class.input--error]="hasError('expectedArrival', 'required')"
+          />
+          @if (hasError('expectedArrival', 'required')) {
+            <span class="error">Expected arrival date is required.</span>
+          }
+        </div>
+      </div>
+
+      @if (shipmentForm.hasError('dateRange')) {
+        <div class="error error--block">
+          Expected arrival date must not be earlier than booking date.
+        </div>
+      }
+
+      <!-- Status -->
+      <div class="form-group">
+        <label for="status" class="label">Shipment Status</label>
+        <select
+          id="status"
+          class="input select"
+          formControlName="status"
+          [class.input--error]="hasError('status', 'required')"
+        >
+          <option value="" disabled>Select status</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        @if (hasError('status', 'required')) {
+          <span class="error">Please select a status.</span>
+        }
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <a routerLink="/shipments" class="btn btn--outline">Cancel</a>
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="shipmentForm.invalid || isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Saving...' : 'Add Shipment' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+  <div class="navbar-brand">
+    <a routerLink="/dashboard" class="brand-link">
+      <span class="logo-icon" aria-hidden="true">📦</span>
+      <span class="logo-text">CargoTrack</span>
+    </a>
+    <button
+      type="button"
+      class="api-badge"
+      [class.api-badge--online]="apiAvailable()"
+      [class.api-badge--offline]="!apiAvailable()"
+      (click)="retryConnection()"
+      [title]="apiAvailable() ? 'Connected to .NET API (click to refresh)' : 'Offline LocalStorage mode (click to retry .NET API)'"
+    >
+      <span class="api-dot" aria-hidden="true"></span>
+      {{ apiAvailable() ? 'API' : 'Offline' }}
+    </button>
+  </div>
+
+  <ul class="navbar-links">
+    <li>
+      <a routerLink="/dashboard" routerLinkActive="active" aria-label="Dashboard">
+        <span class="nav-icon" aria-hidden="true">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/shipments" routerLinkActive="active" aria-label="Shipments">
+        <span class="nav-icon" aria-hidden="true">🚢</span>
+        <span class="nav-label">Shipments</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/add-shipment" routerLinkActive="active" aria-label="Add Shipment">
+        <span class="nav-icon" aria-hidden="true">➕</span>
+        <span class="nav-label">Add Shipment</span>
+      </a>
+    </li>
+  </ul>
+</nav>

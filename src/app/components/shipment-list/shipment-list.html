@@ -1,0 +1,297 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Shipments</h1>
+      <p class="page-subtitle">Search, sort, edit, or update shipment statuses inline</p>
+    </div>
+    <a routerLink="/add-shipment" class="btn btn--primary">➕ Add Shipment</a>
+  </div>
+
+  <!-- Feedback Message -->
+  @if (feedbackMessage()) {
+    <div class="alert alert--success" role="alert">
+      ✅ {{ feedbackMessage() }}
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (deleteTarget()) {
+    <div class="modal-overlay" (click)="cancelDelete()">
+      <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <h3>Confirm Deletion</h3>
+        <p>Are you sure you want to delete shipment <strong>{{ deleteTarget() }}</strong>? This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn--outline" (click)="cancelDelete()">Cancel</button>
+          <button type="button" class="btn btn--danger" (click)="executeDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Shipment Modal -->
+  @if (editTarget(); as target) {
+    <div class="modal-overlay" (click)="cancelEdit()">
+      <div class="modal modal--wide" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div>
+            <h3>Edit Shipment</h3>
+            <span class="mono modal-id">{{ target.containerId }}</span>
+          </div>
+          <button type="button" class="close-btn" (click)="cancelEdit()" aria-label="Close edit modal">✕</button>
+        </div>
+
+        <form [formGroup]="editForm" (ngSubmit)="saveEdit()" novalidate>
+          <div class="form-group">
+            <label for="editCustomer" class="label">Customer Name</label>
+            <input
+              id="editCustomer"
+              type="text"
+              class="input"
+              formControlName="customerName"
+              [class.input--error]="hasEditError('customerName', 'required') || hasEditError('customerName', 'minlength')"
+            />
+            @if (hasEditError('customerName', 'required')) {
+              <span class="error">Customer name is required.</span>
+            }
+            @if (hasEditError('customerName', 'minlength')) {
+              <span class="error">Customer name must be at least 2 characters.</span>
+            }
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editOrigin" class="label">Origin</label>
+              <input
+                id="editOrigin"
+                type="text"
+                class="input"
+                formControlName="origin"
+                [class.input--error]="hasEditError('origin', 'required')"
+              />
+              @if (hasEditError('origin', 'required')) {
+                <span class="error">Origin is required.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="editDestination" class="label">Destination</label>
+              <input
+                id="editDestination"
+                type="text"
+                class="input"
+                formControlName="destination"
+                [class.input--error]="hasEditError('destination', 'required')"
+              />
+              @if (hasEditError('destination', 'required')) {
+                <span class="error">Destination is required.</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editBooking" class="label">Booking Date</label>
+              <input
+                id="editBooking"
+                type="date"
+                class="input"
+                formControlName="bookingDate"
+                [class.input--error]="hasEditError('bookingDate', 'required')"
+              />
+              @if (hasEditError('bookingDate', 'required')) {
+                <span class="error">Booking date is required.</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="editArrival" class="label">Expected Arrival</label>
+              <input
+                id="editArrival"
+                type="date"
+                class="input"
+                formControlName="expectedArrival"
+                [class.input--error]="hasEditError('expectedArrival', 'required')"
+              />
+              @if (hasEditError('expectedArrival', 'required')) {
+                <span class="error">Expected arrival is required.</span>
+              }
+            </div>
+          </div>
+
+          @if (editForm.hasError('dateRange')) {
+            <div class="error error--block">
+              Expected arrival date must not be earlier than booking date.
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="editStatus" class="label">Status</label>
+            <select id="editStatus" class="input select" formControlName="status">
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn--outline" (click)="cancelEdit()">Cancel</button>
+            <button type="submit" class="btn btn--primary" [disabled]="editForm.invalid">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="filter-group">
+      <input
+        type="text"
+        class="input"
+        placeholder="Search by Container ID or Customer..."
+        [value]="searchQuery()"
+        (input)="onSearchChange($any($event.target).value)"
+        aria-label="Search shipments"
+      />
+
+      <select
+        class="input select"
+        [value]="statusFilter()"
+        (change)="onStatusChange($any($event.target).value)"
+        aria-label="Filter by status"
+      >
+        <option value="">All Statuses</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <button type="button" class="btn btn--outline btn--sm" (click)="clearFilters()">
+        ✕ Clear Filters
+      </button>
+    }
+  </div>
+
+  <!-- Results -->
+  @if (filteredShipments().length === 0) {
+    <div class="empty-state">
+      @if (hasActiveFilters()) {
+        <p class="empty-icon">🔍</p>
+        <p>No shipments match your search criteria.</p>
+        <button type="button" class="btn btn--outline" (click)="clearFilters()">Clear Filters</button>
+      } @else {
+        <p class="empty-icon">📦</p>
+        <p>No shipments found. Add your first shipment to get started.</p>
+        <a routerLink="/add-shipment" class="btn btn--primary">Add Shipment</a>
+      }
+    </div>
+  } @else {
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('containerId')">
+                Container ID{{ sortIndicator('containerId') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('customerName')">
+                Customer{{ sortIndicator('customerName') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('origin')">
+                Origin{{ sortIndicator('origin') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('destination')">
+                Destination{{ sortIndicator('destination') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('bookingDate')">
+                Booking Date{{ sortIndicator('bookingDate') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('expectedArrival')">
+                Expected Arrival{{ sortIndicator('expectedArrival') }}
+              </button>
+            </th>
+            <th>
+              <button type="button" class="sort-btn" (click)="toggleSort('status')">
+                Status{{ sortIndicator('status') }}
+              </button>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (shipment of filteredShipments(); track shipment.containerId) {
+            <tr>
+              <td>
+                <button
+                  type="button"
+                  class="id-link mono"
+                  (click)="openDetails(shipment.containerId)"
+                  title="View tracking details"
+                >
+                  {{ shipment.containerId }}
+                </button>
+              </td>
+              <td>{{ shipment.customerName }}</td>
+              <td>{{ shipment.origin }}</td>
+              <td>{{ shipment.destination }}</td>
+              <td>{{ shipment.bookingDate }}</td>
+              <td>{{ shipment.expectedArrival }}</td>
+              <td>
+                <app-status-badge
+                  [status]="shipment.status"
+                  [editable]="true"
+                  (statusChange)="onInlineStatusChange(shipment.containerId, $event)"
+                />
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--sm"
+                    (click)="openEdit(shipment)"
+                    [attr.aria-label]="'Edit shipment ' + shipment.containerId"
+                  >
+                    ✏️ Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--danger btn--sm"
+                    (click)="confirmDelete(shipment.containerId)"
+                    [attr.aria-label]="'Delete shipment ' + shipment.containerId"
+                  >
+                    🗑 Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="result-count">
+      Showing {{ filteredShipments().length }} shipment{{ filteredShipments().length !== 1 ? 's' : '' }}
+    </p>
+  }
+
+  <!-- Shipment Detail & Tracking Modal -->
+  <app-shipment-detail-modal
+    [shipment]="selectedShipment()"
+    [showEditButton]="true"
+    (close)="closeDetails()"
+    (statusChange)="onInlineStatusChange($event.containerId, $event.status)"
+    (edit)="openEdit($event)"
+  />
+</div>

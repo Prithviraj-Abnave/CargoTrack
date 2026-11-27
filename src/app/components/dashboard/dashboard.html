@@ -1,0 +1,168 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="page-subtitle">Overview of your shipment operations — click any card or status to interact</p>
+    </div>
+    <a routerLink="/add-shipment" class="btn btn--primary">➕ Add Shipment</a>
+  </div>
+
+  @if (statusMessage()) {
+    <div class="alert alert--success" role="alert">
+      ✅ {{ statusMessage() }}
+    </div>
+  }
+
+  <!-- Summary Cards (clickable to filter Shipments) -->
+  <div class="summary-cards">
+    <a routerLink="/shipments" class="card card--total">
+      <div class="card-icon">📦</div>
+      <div class="card-info">
+        <span class="card-value">{{ totalCount() }}</span>
+        <span class="card-label">Total Shipments</span>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/shipments" [queryParams]="{ status: 'In Transit' }" class="card card--transit">
+      <div class="card-icon">🚢</div>
+      <div class="card-info">
+        <span class="card-value">{{ inTransitCount() }}</span>
+        <span class="card-label">In Transit</span>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/shipments" [queryParams]="{ status: 'Delivered' }" class="card card--delivered">
+      <div class="card-icon">✅</div>
+      <div class="card-info">
+        <span class="card-value">{{ deliveredCount() }}</span>
+        <span class="card-label">Delivered</span>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a routerLink="/shipments" [queryParams]="{ status: 'Delayed' }" class="card card--delayed">
+      <div class="card-icon">⚠️</div>
+      <div class="card-info">
+        <span class="card-value">{{ delayedCount() }}</span>
+        <span class="card-label">Delayed</span>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <!-- Fleet Status Breakdown Bar -->
+  @if (totalCount() > 0) {
+    <div class="breakdown-card">
+      <div class="breakdown-header">
+        <span class="breakdown-title">Status Breakdown</span>
+        <div class="breakdown-legend">
+          <a routerLink="/shipments" [queryParams]="{ status: 'Booked' }" class="legend-item">
+            <span class="legend-dot legend-dot--booked"></span>
+            Booked ({{ bookedCount() }})
+          </a>
+          <a routerLink="/shipments" [queryParams]="{ status: 'In Transit' }" class="legend-item">
+            <span class="legend-dot legend-dot--transit"></span>
+            In Transit ({{ inTransitCount() }})
+          </a>
+          <a routerLink="/shipments" [queryParams]="{ status: 'Delivered' }" class="legend-item">
+            <span class="legend-dot legend-dot--delivered"></span>
+            Delivered ({{ deliveredCount() }})
+          </a>
+          <a routerLink="/shipments" [queryParams]="{ status: 'Delayed' }" class="legend-item">
+            <span class="legend-dot legend-dot--delayed"></span>
+            Delayed ({{ delayedCount() }})
+          </a>
+        </div>
+      </div>
+      <div class="progress-track" role="img" aria-label="Shipment status distribution">
+        @if (bookedCount() > 0) {
+          <div class="progress-seg progress-seg--booked" [style.width.%]="percentOf(bookedCount())"></div>
+        }
+        @if (inTransitCount() > 0) {
+          <div class="progress-seg progress-seg--transit" [style.width.%]="percentOf(inTransitCount())"></div>
+        }
+        @if (deliveredCount() > 0) {
+          <div class="progress-seg progress-seg--delivered" [style.width.%]="percentOf(deliveredCount())"></div>
+        }
+        @if (delayedCount() > 0) {
+          <div class="progress-seg progress-seg--delayed" [style.width.%]="percentOf(delayedCount())"></div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Recent Shipments Table -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <h2>Recent Shipments</h2>
+        <p class="section-hint">Click a Container ID to track route, or change status inline</p>
+      </div>
+      <div class="section-actions">
+        <a routerLink="/shipments" class="btn btn--outline">
+          View All Shipments
+        </a>
+      </div>
+    </div>
+
+    @if (recentShipments().length === 0) {
+      <div class="empty-state">
+        <p>No shipments yet. Add your first shipment to get started.</p>
+        <a routerLink="/add-shipment" class="btn btn--primary">Add Shipment</a>
+      </div>
+    } @else {
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Container ID</th>
+              <th>Customer</th>
+              <th>Origin</th>
+              <th>Destination</th>
+              <th>Booking Date</th>
+              <th>Expected Arrival</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (shipment of recentShipments(); track shipment.containerId) {
+              <tr>
+                <td>
+                  <button
+                    type="button"
+                    class="id-link mono"
+                    (click)="openDetails(shipment.containerId)"
+                    title="View tracking details"
+                  >
+                    {{ shipment.containerId }}
+                  </button>
+                </td>
+                <td>{{ shipment.customerName }}</td>
+                <td>{{ shipment.origin }}</td>
+                <td>{{ shipment.destination }}</td>
+                <td>{{ shipment.bookingDate }}</td>
+                <td>{{ shipment.expectedArrival }}</td>
+                <td>
+                  <app-status-badge
+                    [status]="shipment.status"
+                    [editable]="true"
+                    (statusChange)="onStatusChange(shipment.containerId, $event)"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Shipment Detail & Tracking Modal -->
+  <app-shipment-detail-modal
+    [shipment]="selectedShipment()"
+    (close)="closeDetails()"
+    (statusChange)="onStatusChange($event.containerId, $event.status)"
+  />
+</div>

@@ -1,0 +1,111 @@
+@if (shipment(); as item) {
+  <div class="detail-overlay" (click)="close.emit()">
+    <div
+      class="detail-modal"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Shipment details for ' + item.containerId"
+    >
+      <div class="detail-header">
+        <div>
+          <span class="detail-eyebrow">Container ID</span>
+          <h3 class="mono">{{ item.containerId }}</h3>
+        </div>
+        <div class="detail-header-actions">
+          <app-status-badge [status]="item.status" />
+          <button
+            type="button"
+            class="close-btn"
+            (click)="close.emit()"
+            aria-label="Close modal"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Route Banner -->
+      <div class="route-box">
+        <div class="route-point">
+          <span class="route-label">Origin</span>
+          <span class="route-city">{{ item.origin }}</span>
+        </div>
+        <div class="route-arrow" aria-hidden="true">
+          <span class="route-line"></span>
+          <span class="route-ship">🚢</span>
+          <span class="route-line"></span>
+        </div>
+        <div class="route-point route-point--end">
+          <span class="route-label">Destination</span>
+          <span class="route-city">{{ item.destination }}</span>
+        </div>
+      </div>
+
+      <!-- Visual Journey Stepper -->
+      <div class="stepper">
+        <div class="step" [class.step--done]="isStepReached('Booked')">
+          <span class="step-dot">1</span>
+          <span class="step-text">Booked</span>
+        </div>
+        <div class="step-connector" [class.step-connector--done]="isStepReached('In Transit')"></div>
+        <div
+          class="step"
+          [class.step--done]="isStepReached('In Transit') && item.status !== 'Delayed'"
+          [class.step--delayed]="item.status === 'Delayed'"
+        >
+          <span class="step-dot">{{ item.status === 'Delayed' ? '!' : '2' }}</span>
+          <span class="step-text">{{ item.status === 'Delayed' ? 'Delayed' : 'In Transit' }}</span>
+        </div>
+        <div class="step-connector" [class.step-connector--done]="isStepReached('Delivered')"></div>
+        <div class="step" [class.step--done]="isStepReached('Delivered')">
+          <span class="step-dot">3</span>
+          <span class="step-text">Delivered</span>
+        </div>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Customer</span>
+          <span class="meta-value">{{ item.customerName }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Booking Date</span>
+          <span class="meta-value">{{ item.bookingDate }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Expected Arrival</span>
+          <span class="meta-value">{{ item.expectedArrival }}</span>
+        </div>
+      </div>
+
+      <!-- Quick Status Update -->
+      <div class="quick-status">
+        <span class="meta-label">Quick Status Update</span>
+        <div class="status-buttons">
+          @for (s of statuses; track s) {
+            <button
+              type="button"
+              class="status-pill"
+              [class.status-pill--active]="item.status === s"
+              [attr.data-status]="s"
+              (click)="onSelectStatus(s)"
+            >
+              {{ s }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="detail-footer">
+        @if (showEditButton()) {
+          <button type="button" class="btn btn--outline" (click)="edit.emit(item)">
+            ✏️ Edit Details
+          </button>
+        }
+        <button type="button" class="btn btn--primary" (click)="close.emit()">Done</button>
+      </div>
+    </div>
+  </div>
+}

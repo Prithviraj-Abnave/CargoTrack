@@ -1,0 +1,285 @@
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 250;
+}
+
+.detail-modal {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.75rem;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+  border: 1px solid #eef1f6;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.detail-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7a90;
+}
+
+.detail-header h3 {
+  margin: 0.15rem 0 0;
+  font-size: 1.25rem;
+  color: #1b2a4a;
+}
+
+.detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.close-btn {
+  background: #f0f2f5;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #4a5568;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  background: #e2e8f0;
+  color: #1b2a4a;
+}
+
+/* Route Box */
+.route-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #f8f9fb;
+  border: 1px solid #eef1f6;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.route-point {
+  display: flex;
+  flex-direction: column;
+}
+
+.route-point--end {
+  text-align: right;
+}
+
+.route-label {
+  font-size: 0.72rem;
+  color: #6b7a90;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.route-city {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1b2a4a;
+}
+
+.route-arrow {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.route-line {
+  flex: 1;
+  height: 2px;
+  background: #cbd5e1;
+}
+
+.route-ship {
+  font-size: 1.15rem;
+}
+
+/* Stepper */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.step-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eef1f6;
+  color: #6b7a90;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-text {
+  font-size: 0.75rem;
+  color: #6b7a90;
+  font-weight: 600;
+}
+
+.step--done .step-dot {
+  background: #1b2a4a;
+  color: #ffffff;
+}
+
+.step--done .step-text {
+  color: #1b2a4a;
+}
+
+.step--delayed .step-dot {
+  background: #c62828;
+  color: #ffffff;
+}
+
+.step--delayed .step-text {
+  color: #c62828;
+}
+
+.step-connector {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 0.5rem 1.25rem;
+}
+
+.step-connector--done {
+  background: #1b2a4a;
+}
+
+/* Meta Grid */
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid #eef1f6;
+  border-bottom: 1px solid #eef1f6;
+  margin-bottom: 1.25rem;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.meta-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #6b7a90;
+  font-weight: 600;
+}
+
+.meta-value {
+  font-size: 0.9rem;
+  color: #1b2a4a;
+  font-weight: 600;
+}
+
+/* Quick Status */
+.quick-status {
+  margin-bottom: 1.5rem;
+}
+
+.status-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.status-pill {
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #d2d9e5;
+  background: #ffffff;
+  color: #4a5568;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.status-pill:hover {
+  border-color: #1b2a4a;
+  color: #1b2a4a;
+}
+
+.status-pill--active[data-status="Booked"] {
+  background: #fff3e0;
+  color: #e65100;
+  border-color: #ffb74d;
+}
+
+.status-pill--active[data-status="In Transit"] {
+  background: #e3f2fd;
+  color: #1565c0;
+  border-color: #64b5f6;
+}
+
+.status-pill--active[data-status="Delivered"] {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-color: #81c784;
+}
+
+.status-pill--active[data-status="Delayed"] {
+  background: #ffebee;
+  color: #c62828;
+  border-color: #e57373;
+}
+
+.detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 540px) {
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
